@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Traefik terminates TLS; trust its X-Forwarded-Proto so XTF builds https:// links -->
+<Context>
+  <Valve className="org.apache.catalina.valves.RemoteIpValve"
+         protocolHeader="X-Forwarded-Proto" />
+</Context>

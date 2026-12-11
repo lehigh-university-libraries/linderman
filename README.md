@@ -220,6 +220,41 @@ $ sudo systemctl enable docker-autoheal.service
 $ sudo systemctl start docker-autoheal.service
 ```
 
+## Past Masters (XTF)
+
+The Correspondence of John Locke runs as XTF on [lehighlts/tomcat:9](https://github.com/lehigh-university-libraries/buildkit/tree/main/images/tomcat9) at `/pastmasters`,
+behind the `ldap-past-masters` middleware so any Lehigh user can sign in. The
+XTF webapp, including the licensed TEI data and Lucene index, lives only in
+the `past-masters-xtf` docker volume. It is never committed to this repo.
+
+### Loading the volume
+
+Copy the webapp tarball (`tar czf xtf-past-masters.tgz xtf`) to the host,
+then:
+
+```
+cd /opt/linderman
+sudo docker compose up -d past-masters
+sudo docker compose exec -T past-masters \
+  tar xz --no-same-owner --strip-components=1 -C /opt/tomcat/webapps/pastmasters < ~/xtf-past-masters.tgz
+sudo docker compose exec past-masters chown -R tomcat:tomcat /opt/tomcat/webapps/pastmasters
+sudo docker compose restart past-masters
+rm ~/xtf-past-masters.tgz
+```
+
+Reindexing, if the data changes, runs inside the container from the webapp
+directory with XTF's `bin/textIndexer -index default`.
+
+### Moving the past-masters.lib.lehigh.edu domain
+
+The Traefik config already handles the old hostname. Once DNS for
+`past-masters.lib.lehigh.edu` points at apps-prod, requests to it are
+redirected as follows (the `*.lib.lehigh.edu` wildcard cert covers it):
+
+- `/` and `/xtf` go to `/pastmasters/`, which lands on the title browse
+- `/xtf/...` (old catalog links) go to `/pastmasters/...`, query string kept
+- `http://` goes to `https://`
+
 ## TLS Certs
 
 Traefik uses Lehigh's Let's Encrypt wildcard certificate from the `certs`

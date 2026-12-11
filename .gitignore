@@ -5,3 +5,4 @@ certs/*
 !certs/.keep
 conf/traefik/ldap.yml
 docker-compose.override.yaml
+*.tgz

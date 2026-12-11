@@ -36,6 +36,33 @@ http:
       middlewares:
         - ldap-shelf-reading
       service: gate-counts
+    past-masters:
+      rule: PathPrefix(`/pastmasters`)
+      entryPoints:
+        - https
+      tls: {}
+      middlewares:
+        - past-masters-home
+        - ldap-past-masters
+      service: past-masters
+    # once past-masters.lib.lehigh.edu DNS points here, send its old
+    # /xtf/... URLs (catalog links) to /pastmasters/... on the same host
+    past-masters-domain:
+      rule: Host(`past-masters.lib.lehigh.edu`) && !PathPrefix(`/pastmasters`)
+      entryPoints:
+        - https
+      tls: {}
+      middlewares:
+        - past-masters-legacy
+      service: noop@internal
+    past-masters-domain-http:
+      rule: Host(`past-masters.lib.lehigh.edu`)
+      priority: 1000
+      entryPoints:
+        - http
+      middlewares:
+        - https-redirect
+      service: noop@internal
     folio-shelving-order:
       rule: PathPrefix(`/folio-shelving-order`)
       entryPoints:
@@ -89,6 +116,10 @@ http:
       loadBalancer:
         servers:
           - url: http://shelf-reading:8080
+    past-masters:
+      loadBalancer:
+        servers:
+          - url: http://past-masters:8080
     folio-shelving-order:
       loadBalancer:
         servers:
@@ -114,6 +145,27 @@ http:
         servers:
           - url: http://book-reconciler:5001
   middlewares:
+    # any Lehigh user; defined here rather than the host-local ldap.yml
+    ldap-past-masters:
+      plugin:
+        ldapAuth:
+          enabled: true
+          attribute: "uid"
+          baseDN: "dc=lehigh,dc=edu"
+          logLevel: INFO
+          serverList:
+            - Url: "ldaps://nis.cc.lehigh.edu"
+              Port: 636
+              Weight: 10
+    past-masters-home:
+      redirectRegex:
+        regex: "^https://([^/]+)/pastmasters/?$"
+        replacement: "https://${1}/pastmasters/search?browse-title=first;sort=title"
+    past-masters-legacy:
+      redirectRegex:
+        regex: "^https://([^/]+)/(?:xtf/?)?(.*)"
+        replacement: "https://${1}/pastmasters/${2}"
+        permanent: true
     https-redirect:
       redirectScheme:
         scheme: https

@@ -3,6 +3,8 @@ networks:
   default:
 volumes:
   mariadb-data: {}
+  # XTF webapp + licensed Locke correspondence data/index; never commit it, see README
+  past-masters-xtf: {}
 
 services:
   folio-celus-report-link:
@@ -39,6 +41,18 @@ services:
       - source: MARIADB_ROOT_PASSWORD
     networks:
       default:
+  past-masters:
+    # XTF 3.x (2012) uses javax.servlet; Tomcat 10+ (jakarta) will not load it
+    image: lehighlts/tomcat:9@sha256:af2764ef234f7d293920360811ac7822364c7083fdaecb0237a8ba9caf95efbf
+    environment:
+      # XTF instantiates the JDK's internal Xerces SAX parser via reflection
+      TOMCAT_JAVA_OPTS: --add-exports=java.xml/com.sun.org.apache.xerces.internal.jaxp=ALL-UNNAMED
+    volumes:
+      - ./conf/past-masters/context.xml:/opt/tomcat/conf/Catalina/localhost/pastmasters.xml:ro
+      - past-masters-xtf:/opt/tomcat/webapps/pastmasters
+    healthcheck:
+      test: wget -q -O /dev/null http://localhost:8080/
+      start_period: 30s
   shelf-reading:
     image: ghcr.io/lehigh-university-libraries/folio-offline-shelf-reading:${SHELF_READING_TAG:-main}
     environment:

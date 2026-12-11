@@ -60,7 +60,7 @@ jobs:
   deploy-test:
     needs: [lint-test]
     if: needs.lint-test.outputs.deploy == 'true'
-    uses: lehigh-university-libraries/gha/.github/workflows/linderman-deploy.yaml@main
+    uses: lehigh-university-libraries/gha/.github/workflows/linderman-deploy.yaml@e26d86abfbe300be4d93570b666651c11471995b # main
     with:
       url: https://apps-test.lib.lehigh.edu/_rollout
     secrets: inherit
@@ -71,7 +71,7 @@ jobs:
   deploy-prod:
     needs: [deploy-test]
     if: github.ref == 'refs/heads/main'
-    uses: lehigh-university-libraries/gha/.github/workflows/linderman-deploy.yaml@main
+    uses: lehigh-university-libraries/gha/.github/workflows/linderman-deploy.yaml@e26d86abfbe300be4d93570b666651c11471995b # main
     with:
       url: https://apps-prod.lib.lehigh.edu/_rollout
     secrets: inherit

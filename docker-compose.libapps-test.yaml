@@ -10,7 +10,7 @@ volumes:
 
 services:
   github-actions-runner:
-    image: ghcr.io/lehigh-university-libraries/actions-runner:main
+    image: ghcr.io/lehigh-university-libraries/actions-runner:main@sha256:0234866c9592d7bdc3e1c84ce98f1f3b07baefb65487c944260e528fa8cdfe3a
     environment:
       GITHUB_RUNNER_TOKEN: ${GITHUB_RUNNER_TOKEN}
       GITHUB_REPO: "https://github.com/lehigh-university-libraries"
@@ -20,7 +20,7 @@ services:
     volumes:
       - actions-runner-data:/app:rw
   gha-runner-updater:
-    image: ghcr.io/lehigh-university-libraries/actions-runner:main
+    image: ghcr.io/lehigh-university-libraries/actions-runner:main@sha256:0234866c9592d7bdc3e1c84ce98f1f3b07baefb65487c944260e528fa8cdfe3a
     working_dir: /app
     entrypoint: /bin/sh
     command: -c "while true; do /app/scripts/maintenance/update-gha.sh; sleep 600; done"

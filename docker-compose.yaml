@@ -78,7 +78,7 @@ services:
     healthcheck:
       start_period: 1s
   rollout:
-    image: ghcr.io/lehigh-university-libraries/rollout:main
+    image: ghcr.io/lehigh-university-libraries/rollout:main@sha256:f258f07d8cf542ba4ba311ea7e7f870b379f7cbc1cfb4d3cd26e1b01024c85a5
     restart: always
     volumes:
       # need access to this code so we can run git pull

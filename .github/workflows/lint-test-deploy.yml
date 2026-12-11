@@ -3,9 +3,6 @@ on:
   push:
     branches:
       - "**"
-    paths-ignore:
-      - "**.md"
-      - "renovate.json5"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -18,8 +15,26 @@ permissions:
 jobs:
   lint-test:
     runs-on: ubuntu-24.04
+    outputs:
+      deploy: ${{ steps.changes.outputs.deploy }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          fetch-depth: 0
+
+      # skip rollouts when a push only touches docs, renovate config, or .github
+      - name: check if push needs a rollout
+        id: changes
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -qvE '(\.md$|^renovate\.json5$|^\.github/)'; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - run: shellcheck scripts/**/*.sh
 
@@ -44,6 +59,7 @@ jobs:
 
   deploy-test:
     needs: [lint-test]
+    if: needs.lint-test.outputs.deploy == 'true'
     uses: lehigh-university-libraries/gha/.github/workflows/linderman-deploy.yaml@main
     with:
       url: https://apps-test.lib.lehigh.edu/_rollout

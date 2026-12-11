@@ -233,21 +233,6 @@ that host redirects to the title browse; `http://` redirects to `https://`.
 The `*.lib.lehigh.edu` wildcard cert covers the hostname. On apps-test, use
 https://apps-test.lib.lehigh.edu/xtf/.
 
-### Loading the volume
-
-Copy the webapp tarball (`tar czf xtf-past-masters.tgz xtf`) to the host,
-then:
-
-```
-cd /opt/linderman
-sudo docker compose up -d past-masters
-sudo docker compose exec -T past-masters \
-  tar xz --no-same-owner --strip-components=1 -C /opt/tomcat/webapps/xtf < ~/xtf-past-masters.tgz
-sudo docker compose exec past-masters chown -R tomcat:tomcat /opt/tomcat/webapps/xtf
-sudo docker compose restart past-masters
-rm ~/xtf-past-masters.tgz
-```
-
 Reindexing, if the data changes, runs inside the container from the webapp
 directory with XTF's `bin/textIndexer -index default`.
 

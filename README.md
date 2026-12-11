@@ -222,10 +222,16 @@ $ sudo systemctl start docker-autoheal.service
 
 ## Past Masters (XTF)
 
-The Correspondence of John Locke runs as XTF on [lehighlts/tomcat:9](https://github.com/lehigh-university-libraries/buildkit/tree/main/images/tomcat9) at `/pastmasters`,
+The Correspondence of John Locke runs as XTF on [lehighlts/tomcat:9](https://github.com/lehigh-university-libraries/buildkit/tree/main/images/tomcat9) at `/xtf`,
 behind the `ldap-past-masters` middleware so any Lehigh user can sign in. The
 XTF webapp, including the licensed TEI data and Lucene index, lives only in
 the `past-masters-xtf` docker volume. It is never committed to this repo.
+
+In production it is served at https://past-masters.lib.lehigh.edu/xtf/, the
+same URLs the old Jetty server used, so catalog links work unchanged. `/` on
+that host redirects to the title browse; `http://` redirects to `https://`.
+The `*.lib.lehigh.edu` wildcard cert covers the hostname. On apps-test, use
+https://apps-test.lib.lehigh.edu/xtf/.
 
 ### Loading the volume
 
@@ -236,24 +242,14 @@ then:
 cd /opt/linderman
 sudo docker compose up -d past-masters
 sudo docker compose exec -T past-masters \
-  tar xz --no-same-owner --strip-components=1 -C /opt/tomcat/webapps/pastmasters < ~/xtf-past-masters.tgz
-sudo docker compose exec past-masters chown -R tomcat:tomcat /opt/tomcat/webapps/pastmasters
+  tar xz --no-same-owner --strip-components=1 -C /opt/tomcat/webapps/xtf < ~/xtf-past-masters.tgz
+sudo docker compose exec past-masters chown -R tomcat:tomcat /opt/tomcat/webapps/xtf
 sudo docker compose restart past-masters
 rm ~/xtf-past-masters.tgz
 ```
 
 Reindexing, if the data changes, runs inside the container from the webapp
 directory with XTF's `bin/textIndexer -index default`.
-
-### Moving the past-masters.lib.lehigh.edu domain
-
-The Traefik config already handles the old hostname. Once DNS for
-`past-masters.lib.lehigh.edu` points at apps-prod, requests to it are
-redirected as follows (the `*.lib.lehigh.edu` wildcard cert covers it):
-
-- `/` and `/xtf` go to `/pastmasters/`, which lands on the title browse
-- `/xtf/...` (old catalog links) go to `/pastmasters/...`, query string kept
-- `http://` goes to `https://`
 
 ## TLS Certs
 

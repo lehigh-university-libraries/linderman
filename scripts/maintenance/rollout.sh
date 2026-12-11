@@ -90,7 +90,7 @@ source_env
 send_slack_message "Rolling out <https://github.com/${GIT_REPO}/tree/${GIT_BRANCH}|${GIT_REPO#*/}:${DOCKER_TAG}> to \`${DOMAIN%%.*}\` :rocket: :shipit: :rocket:"
 
 # specify which docker services to pull/restart based on the app/repo being deployed
-DOCKER_SERVICES=("traefik" "rollout")
+DOCKER_SERVICES=("traefik" "rollout" "past-masters")
 if [ "$GIT_REPO" = "lehigh-university-libraries/folio-offline-shelf-reading" ]; then
   update_env "SHELF_READING_TAG" "${DOCKER_TAG}"
   DOCKER_SERVICES=("shelf-reading")

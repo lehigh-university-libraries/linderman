@@ -36,8 +36,10 @@ http:
       middlewares:
         - ldap-shelf-reading
       service: gate-counts
+    # served at /xtf so the old past-masters.lib.lehigh.edu/xtf/... URLs
+    # (catalog links) keep working without a redirect
     past-masters:
-      rule: PathPrefix(`/pastmasters`)
+      rule: PathPrefix(`/xtf`)
       entryPoints:
         - https
       tls: {}
@@ -45,15 +47,14 @@ http:
         - past-masters-home
         - ldap-past-masters
       service: past-masters
-    # once past-masters.lib.lehigh.edu DNS points here, send its old
-    # /xtf/... URLs (catalog links) to /pastmasters/... on the same host
+    # anything else on past-masters.lib.lehigh.edu (e.g. /) goes to the app
     past-masters-domain:
-      rule: Host(`past-masters.lib.lehigh.edu`) && !PathPrefix(`/pastmasters`)
+      rule: Host(`past-masters.lib.lehigh.edu`) && !PathPrefix(`/xtf`)
       entryPoints:
         - https
       tls: {}
       middlewares:
-        - past-masters-legacy
+        - past-masters-root
       service: noop@internal
     past-masters-domain-http:
       rule: Host(`past-masters.lib.lehigh.edu`)
@@ -159,12 +160,12 @@ http:
               Weight: 10
     past-masters-home:
       redirectRegex:
-        regex: "^https://([^/]+)/pastmasters/?$"
-        replacement: "https://${1}/pastmasters/search?browse-title=first;sort=title"
-    past-masters-legacy:
+        regex: "^https://([^/]+)/xtf/?$"
+        replacement: "https://${1}/xtf/search?browse-title=first;sort=title"
+    past-masters-root:
       redirectRegex:
-        regex: "^https://([^/]+)/(?:xtf/?)?(.*)"
-        replacement: "https://${1}/pastmasters/${2}"
+        regex: "^https://([^/]+)/.*"
+        replacement: "https://${1}/xtf/"
         permanent: true
     https-redirect:
       redirectScheme:

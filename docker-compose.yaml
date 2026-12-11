@@ -48,8 +48,8 @@ services:
       # XTF instantiates the JDK's internal Xerces SAX parser via reflection
       TOMCAT_JAVA_OPTS: --add-exports=java.xml/com.sun.org.apache.xerces.internal.jaxp=ALL-UNNAMED
     volumes:
-      - ./conf/past-masters/context.xml:/opt/tomcat/conf/Catalina/localhost/pastmasters.xml:ro
-      - past-masters-xtf:/opt/tomcat/webapps/pastmasters
+      - ./conf/past-masters/context.xml:/opt/tomcat/conf/Catalina/localhost/xtf.xml:ro
+      - past-masters-xtf:/opt/tomcat/webapps/xtf
     healthcheck:
       test: wget -q -O /dev/null http://localhost:8080/
       start_period: 30s
